@@ -1,0 +1,751 @@
+{% extends "base.html" %}
+
+{% block title %}SEO Report — {{ report.url }} | SEO Analyzer Pro{% endblock %}
+
+{% block content %}
+<!-- Print Report Container (hidden on screen, shown during print) -->
+<div id="printReportContainer"></div>
+
+<section class="report-section section-padding">
+    <div class="container">
+
+        <!-- Report Header -->
+        <div class="report-header glass-card mb-4" data-aos="fade-down">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="report-badge"><i class="bi bi-file-earmark-bar-graph me-1"></i> SEO Report</span>
+                        <span class="report-date"><i class="bi bi-clock me-1"></i>{{ report.analyzed_at }}</span>
+                    </div>
+                    <h1 class="report-url">{{ report.url }}</h1>
+                    <p class="report-title-text">{{ report.checks.title.text }}</p>
+                </div>
+                <div class="col-lg-4">
+                    <div class="export-actions d-flex flex-wrap gap-2 justify-content-lg-end mt-3 mt-lg-0">
+                        <div class="btn-group export-btn-group" role="group" aria-label="Download report">
+                            <button class="btn btn-glass btn-sm" onclick="downloadPDF('{{ report_id }}')" title="Download PDF">
+                                <i class="bi bi-file-earmark-pdf me-1"></i><span class="d-none d-md-inline">Download PDF</span><span class="d-md-none">PDF</span>
+                            </button>
+                            <button class="btn btn-glass btn-sm" onclick="exportExcel('{{ report_id }}')" title="Download Excel">
+                                <i class="bi bi-file-earmark-spreadsheet me-1"></i><span class="d-none d-md-inline">Download Excel</span><span class="d-md-none">Excel</span>
+                            </button>
+                            <button class="btn btn-glass btn-sm" onclick="exportJSON('{{ report_id }}')" title="Download JSON">
+                                <i class="bi bi-filetype-json me-1"></i><span class="d-none d-md-inline">Download JSON</span><span class="d-md-none">JSON</span>
+                            </button>
+                            <button class="btn btn-glass btn-sm" onclick="printReport()" title="Print Report">
+                                <i class="bi bi-printer me-1"></i><span class="d-none d-md-inline">Print Report</span><span class="d-md-none">Print</span>
+                            </button>
+                        </div>
+                        <div class="btn-group export-btn-group" role="group" aria-label="Share and extra exports">
+                            <button class="btn btn-glass btn-sm" onclick="exportCSV('{{ report_id }}')" title="Download CSV">
+                                <i class="bi bi-filetype-csv me-1"></i><span class="d-none d-xl-inline">Download CSV</span>
+                            </button>
+                            <button class="btn btn-glass btn-sm" onclick="copyReport()" title="Copy Summary">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                            <button class="btn btn-glass btn-sm" onclick="shareReport()" title="Share Report">
+                                <i class="bi bi-share"></i>
+                            </button>
+                        </div>
+                        <a href="{{ url_for('index') }}" class="btn btn-primary-gradient btn-sm">
+                            <i class="bi bi-plus-lg me-1"></i>New Scan
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Score Overview Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-4" data-aos="fade-up">
+                <div class="glass-card score-card h-100 text-center">
+                    <h5 class="card-label">Overall SEO Score</h5>
+                    <div class="gauge-wrapper mx-auto my-3">
+                        <canvas id="scoreGauge" width="220" height="130"></canvas>
+                        <div class="gauge-overlay">
+                            <div class="gauge-value" id="gaugeValue">{{ report.scores.overall_score }}</div>
+                            <div class="gauge-max">/ 100</div>
+                        </div>
+                    </div>
+                    <div class="grade-display grade-{{ report.scores.grade | lower | replace('+', 'plus') }}">
+                        Grade: {{ report.scores.grade }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="glass-card h-100">
+                    <h5 class="card-label mb-3">Category Breakdown</h5>
+                    {% for key, cat in report.scores.categories.items() %}
+                    <div class="category-row mb-2">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="cat-label">{{ cat.label }} <small class="text-muted">({{ cat.weight }})</small></span>
+                            <span class="cat-score">{{ cat.score }}/{{ cat.max }}</span>
+                        </div>
+                        <div class="progress cat-progress">
+                            <div class="progress-bar" style="width: {{ (cat.score / cat.max * 100) | int }}%"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="glass-card h-100">
+                    <h5 class="card-label mb-3">Website Information</h5>
+                    {% set wi = report.checks.website_info %}
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <i class="bi bi-speedometer2"></i>
+                            <div>
+                                <span class="info-label">Response Time</span>
+                                <span class="info-value">{{ report.checks.performance.response_time }}s</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-lightning-charge"></i>
+                            <div>
+                                <span class="info-label">Speed Score</span>
+                                <span class="info-value">{{ report.checks.performance.speed_score }}/100</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-file-text"></i>
+                            <div>
+                                <span class="info-label">Word Count</span>
+                                <span class="info-value">{{ report.checks.content.word_count }}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-book"></i>
+                            <div>
+                                <span class="info-label">Reading Time</span>
+                                <span class="info-value">{{ report.checks.content.reading_time }} min</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-filetype-html"></i>
+                            <div>
+                                <span class="info-label">HTML Size</span>
+                                <span class="info-value">{{ wi.page_size_kb }} KB</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-diagram-3"></i>
+                            <div>
+                                <span class="info-label">DOM Elements</span>
+                                <span class="info-value">{{ wi.dom_elements }}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-shield-check"></i>
+                            <div>
+                                <span class="info-label">HTTPS</span>
+                                <span class="info-value status-{{ report.checks.url.status }}">{{ 'Yes' if report.checks.url.https else 'No' }}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-phone"></i>
+                            <div>
+                                <span class="info-label">Mobile Ready</span>
+                                <span class="info-value status-{{ report.checks.mobile.status }}">{{ 'Yes' if report.checks.mobile.viewport else 'No' }}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-globe"></i>
+                            <div>
+                                <span class="info-label">Server</span>
+                                <span class="info-value">{{ wi.server }}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-translate"></i>
+                            <div>
+                                <span class="info-label">Language</span>
+                                <span class="info-value">{{ wi.language }}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-arrows-angle-expand"></i>
+                            <div>
+                                <span class="info-label">Compression</span>
+                                <span class="info-value">{{ wi.compression }}</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-hdd-network"></i>
+                            <div>
+                                <span class="info-label">HTTP Version</span>
+                                <span class="info-value">{{ wi.http_version }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6" data-aos="fade-up">
+                <div class="glass-card chart-card h-100">
+                    <h5 class="card-label mb-3"><i class="bi bi-radar me-2"></i>SEO Categories Radar</h5>
+                    <canvas id="radarChart" height="280"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-3" data-aos="fade-up" data-aos-delay="100">
+                <div class="glass-card chart-card h-100">
+                    <h5 class="card-label mb-3"><i class="bi bi-pie-chart me-2"></i>Pass vs Fail</h5>
+                    <canvas id="doughnutChart" height="280"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-3" data-aos="fade-up" data-aos-delay="200">
+                <div class="glass-card chart-card h-100">
+                    <h5 class="card-label mb-3"><i class="bi bi-bar-chart me-2"></i>Components</h5>
+                    <canvas id="barChart" height="280"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6" data-aos="fade-up">
+                <div class="glass-card chart-card h-100">
+                    <h5 class="card-label mb-3"><i class="bi bi-graph-up me-2"></i>Performance Metrics</h5>
+                    <canvas id="lineChart" height="250"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="glass-card chart-card h-100">
+                    <h5 class="card-label mb-3"><i class="bi bi-tags me-2"></i>Keyword Frequency</h5>
+                    <canvas id="keywordChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Checks -->
+        <div class="row g-4 mb-4">
+            <div class="col-12" data-aos="fade-up">
+                <h4 class="section-subtitle mb-3"><i class="bi bi-list-check me-2"></i>Detailed SEO Checks</h4>
+            </div>
+
+            <!-- Title Card -->
+            <div class="col-md-6" data-aos="fade-up">
+                <div class="glass-card check-card h-100">
+                    <div class="check-header">
+                        <i class="bi bi-type"></i>
+                        <h6>Page Title</h6>
+                        <span class="status-badge status-{{ report.checks.title.status }}">{{ report.checks.title.status | upper }}</span>
+                    </div>
+                    <p class="check-value">{{ report.checks.title.text }}</p>
+                    <div class="metric-grid metric-grid-3">
+                        <div class="metric-item">
+                            <span class="metric-num">{{ report.checks.title.length }}</span>
+                            <span class="metric-lbl">Characters</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-num">{{ report.checks.title.pixel_width }}px</span>
+                            <span class="metric-lbl">Pixel Width</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-num">{{ report.checks.title.max_pixel_width }}px</span>
+                            <span class="metric-lbl">Max Width</span>
+                        </div>
+                    </div>
+                    <div class="check-meta">
+                        <span>Recommended: {{ report.checks.title.recommended }}</span>
+                    </div>
+                    {% if report.checks.title.impact %}
+                    <div class="check-impact mt-2">
+                        <small class="text-muted"><i class="bi bi-info-circle me-1"></i>{{ report.checks.title.impact }}</small>
+                    </div>
+                    {% endif %}
+                    {% if report.checks.title.recommendation %}
+                    <div class="check-recommendation mt-1">
+                        <small class="text-primary"><i class="bi bi-lightbulb me-1"></i>{{ report.checks.title.recommendation }}</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Meta Description Card -->
+            <div class="col-md-6" data-aos="fade-up" data-aos-delay="50">
+                <div class="glass-card check-card h-100">
+                    <div class="check-header">
+                        <i class="bi bi-card-text"></i>
+                        <h6>Meta Description</h6>
+                        <span class="status-badge status-{{ report.checks.meta.status }}">{{ report.checks.meta.status | upper }}</span>
+                    </div>
+                    <p class="check-value">{{ report.checks.meta.text }}</p>
+                    <div class="metric-grid metric-grid-2">
+                        <div class="metric-item">
+                            <span class="metric-num">{{ report.checks.meta.length }}</span>
+                            <span class="metric-lbl">Characters</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-num">{{ report.checks.meta.pixel_width }}px</span>
+                            <span class="metric-lbl">Pixel Width</span>
+                        </div>
+                    </div>
+                    <div class="check-meta">
+                        <span>Recommended: {{ report.checks.meta.recommended }}</span>
+                    </div>
+                    {% if report.checks.meta.impact %}
+                    <div class="check-impact mt-2">
+                        <small class="text-muted"><i class="bi bi-info-circle me-1"></i>{{ report.checks.meta.impact }}</small>
+                    </div>
+                    {% endif %}
+                    {% if report.checks.meta.recommendation %}
+                    <div class="check-recommendation mt-1">
+                        <small class="text-primary"><i class="bi bi-lightbulb me-1"></i>{{ report.checks.meta.recommendation }}</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Heading Structure Card -->
+            <div class="col-md-6" data-aos="fade-up">
+                <div class="glass-card check-card h-100">
+                    <div class="check-header">
+                        <i class="bi bi-heading"></i>
+                        <h6>Heading Structure</h6>
+                        <span class="status-badge status-{{ report.checks.headings.status }}">{{ report.checks.headings.status | upper }}</span>
+                    </div>
+                    <div class="heading-stats d-flex gap-3 mb-2">
+                        <span class="badge bg-glass">H1: {{ report.checks.headings.h1_count }}</span>
+                        <span class="badge bg-glass">H2: {{ report.checks.headings.h2_count }}</span>
+                        <span class="badge bg-glass">H3: {{ report.checks.headings.h3_count }}</span>
+                    </div>
+                    <p class="mb-2"><small class="text-muted">{{ report.checks.headings.hierarchy_message }}</small></p>
+                    {% if report.checks.headings.hierarchy_issues %}
+                    <div class="check-issues">
+                        {% for issue in report.checks.headings.hierarchy_issues %}
+                        <div class="issue-item"><i class="bi bi-exclamation-triangle"></i> {{ issue }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% if report.checks.headings.hierarchy_tree %}
+                    <div class="heading-tree mt-2">
+                        <small class="text-muted d-block mb-1"><strong>Heading Tree:</strong></small>
+                        {% for h in report.checks.headings.hierarchy_tree[:12] %}
+                        <div class="tree-item" style="padding-left: {{ (h.level - 1) * 16 }}px;">
+                            <span class="tree-branch">{% if h.level > 1 %}{{ '└' if loop.last or (report.checks.headings.hierarchy_tree[loop.index].level > h.level if loop.index < report.checks.headings.hierarchy_tree | length else true) else '├' }}─{% endif %}</span>
+                            <span class="tree-tag badge bg-glass">{{ h.tag | upper }}</span>
+                            <span class="tree-text">{{ h.text[:40] }}{% if h.text | length > 40 %}...{% endif %}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- URL Analysis Card -->
+            <div class="col-md-6" data-aos="fade-up" data-aos-delay="50">
+                <div class="glass-card check-card h-100">
+                    <div class="check-header">
+                        <i class="bi bi-link-45deg"></i>
+                        <h6>URL Analysis</h6>
+                        <span class="status-badge status-{{ report.checks.url.status }}">{{ report.checks.url.status | upper }}</span>
+                    </div>
+                    <div class="check-meta flex-column align-items-start">
+                        <span>Domain: {{ report.checks.url.domain }}</span>
+                        <span>Length: {{ report.checks.url.length }} chars</span>
+                        <span>HTTPS: {{ 'Enabled' if report.checks.url.https else 'Not enabled' }}</span>
+                        <span>Clean URL: {{ 'Yes' if report.checks.url.clean_url else 'No' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Images Card -->
+            <div class="col-md-4" data-aos="fade-up">
+                <div class="glass-card check-card h-100">
+                    <div class="check-header">
+                        <i class="bi bi-image"></i>
+                        <h6>Images</h6>
+                        <span class="status-badge status-{{ report.checks.images.status }}">{{ report.checks.images.status | upper }}</span>
+                    </div>
+                    <div class="metric-grid">
+                        <div class="metric-item"><span class="metric-num">{{ report.checks.images.total }}</span><span class="metric-lbl">Total</span></div>
+                        <div class="metric-item"><span class="metric-num text-success-custom">{{ report.checks.images.valid_alt }}</span><span class="metric-lbl">Valid ALT</span></div>
+                        <div class="metric-item"><span class="metric-num text-danger-custom">{{ report.checks.images.missing_alt }}</span><span class="metric-lbl">Missing ALT</span></div>
+                        <div class="metric-item"><span class="metric-num text-warning-custom">{{ report.checks.images.empty_alt }}</span><span class="metric-lbl">Empty ALT</span></div>
+                    </div>
+                    <div class="coverage-bar mt-2">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small class="text-muted">ALT Coverage</small>
+                            <small class="text-muted">{{ report.checks.images.alt_coverage }}%</small>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar {% if report.checks.images.alt_coverage >= 80 %}bg-success{% elif report.checks.images.alt_coverage >= 50 %}bg-warning{% else %}bg-danger{% endif %}" style="width: {{ report.checks.images.alt_coverage }}%"></div>
+                        </div>
+                        <small class="d-block mt-1 {% if report.checks.images.alt_coverage >= 80 %}text-success-custom{% elif report.checks.images.alt_coverage >= 50 %}text-warning-custom{% else %}text-danger-custom{% endif %}">
+                            {{ report.checks.images.accessibility_rating }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Links Card -->
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="50">
+                <div class="glass-card check-card h-100">
+                    <div class="check-header">
+                        <i class="bi bi-link"></i>
+                        <h6>Links</h6>
+                        <span class="status-badge status-{{ report.checks.links.status }}">{{ report.checks.links.status | upper }}</span>
+                    </div>
+                    <div class="metric-grid metric-grid-2">
+                        <div class="metric-item"><span class="metric-num">{{ report.checks.links.total }}</span><span class="metric-lbl">Total</span></div>
+                        <div class="metric-item"><span class="metric-num">{{ report.checks.links.internal }}</span><span class="metric-lbl">Internal</span></div>
+                        <div class="metric-item"><span class="metric-num">{{ report.checks.links.external }}</span><span class="metric-lbl">External</span></div>
+                        <div class="metric-item"><span class="metric-num text-danger-custom">{{ report.checks.links.broken }}</span><span class="metric-lbl">Broken</span></div>
+                    </div>
+                    <div class="check-meta mt-2">
+                        <span>Follow: {{ report.checks.links.follow }}</span>
+                        <span>NoFollow: {{ report.checks.links.nofollow }}</span>
+                        <span>Link Health: {{ report.checks.links.link_health }}%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technical Checks Card -->
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="glass-card check-card h-100">
+                    <div class="check-header">
+                        <i class="bi bi-gear"></i>
+                        <h6>Technical</h6>
+                    </div>
+                    <div class="tech-checks">
+                        {% set tech_checks = [
+                            ("robots.txt", report.checks.robots_txt),
+                            ("sitemap.xml", report.checks.sitemap),
+                            ("Canonical", report.checks.canonical),
+                            ("Favicon", report.checks.favicon),
+                            ("SSL", report.checks.ssl),
+                            ("Schema", report.checks.structured_data),
+                        ] %}
+                        {% for name, check in tech_checks %}
+                        <div class="tech-item">
+                            <span>{{ name }}</span>
+                            <span class="status-dot status-{{ check.status }}"></span>
+                        </div>
+                        {% endfor %}
+                        <div class="tech-item">
+                            <span>HTTP Status</span>
+                            <span class="badge bg-glass">{{ report.checks.website_info.http_status }}</span>
+                        </div>
+                        <div class="tech-item">
+                            <span>Compression</span>
+                            <span class="badge bg-glass">{{ report.checks.website_info.compression }}</span>
+                        </div>
+                        <div class="tech-item">
+                            <span>Server</span>
+                            <span class="badge bg-glass">{{ report.checks.website_info.server }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Social Tags Card -->
+            <div class="col-md-6" data-aos="fade-up">
+                <div class="glass-card check-card h-100">
+                    <div class="check-header">
+                        <i class="bi bi-share"></i>
+                        <h6>Social SEO</h6>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <p class="mb-1"><strong>Open Graph</strong></p>
+                            <span class="status-badge status-{{ report.checks.open_graph.status }}">{{ report.checks.open_graph.detected_count }}/{{ report.checks.open_graph.expected_count }}</span>
+                            {% if report.checks.open_graph.detected %}
+                            <div class="tag-list mt-1">
+                                {% for tag in report.checks.open_graph.detected %}
+                                <span class="tag-detected"><i class="bi bi-check-circle-fill text-success"></i> {{ tag }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            {% if report.checks.open_graph.missing %}
+                            <div class="tag-list mt-1">
+                                {% for tag in report.checks.open_graph.missing %}
+                                <span class="tag-missing"><i class="bi bi-x-circle-fill text-danger"></i> {{ tag }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-6">
+                            <p class="mb-1"><strong>Twitter Cards</strong></p>
+                            <span class="status-badge status-{{ report.checks.twitter.status }}">{{ report.checks.twitter.detected_count }}/{{ report.checks.twitter.expected_count }}</span>
+                            {% if report.checks.twitter.detected %}
+                            <div class="tag-list mt-1">
+                                {% for tag in report.checks.twitter.detected %}
+                                <span class="tag-detected"><i class="bi bi-check-circle-fill text-success"></i> {{ tag }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            {% if report.checks.twitter.missing %}
+                            <div class="tag-list mt-1">
+                                {% for tag in report.checks.twitter.missing %}
+                                <span class="tag-missing"><i class="bi bi-x-circle-fill text-danger"></i> {{ tag }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if report.checks.structured_data.types %}
+                    <p class="mt-2 mb-0"><strong>Schema Types:</strong> {{ report.checks.structured_data.types | join(', ') }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Broken Resources Card -->
+            <div class="col-md-6" data-aos="fade-up" data-aos-delay="50">
+                <div class="glass-card check-card h-100">
+                    <div class="check-header">
+                        <i class="bi bi-exclamation-octagon"></i>
+                        <h6>Broken Resources</h6>
+                        <span class="status-badge status-{{ report.checks.broken_resources.status }}">{{ report.checks.broken_resources.status | upper }}</span>
+                    </div>
+                    <p>Checked {{ report.checks.broken_resources.checked }} resources, found {{ report.checks.broken_resources.count }} broken.</p>
+                    {% if report.checks.broken_resources.broken_details %}
+                    <ul class="broken-list">
+                        {% for item in report.checks.broken_resources.broken_details[:5] %}
+                        <li class="text-truncate">
+                            <span class="badge bg-glass me-1">{{ item.category }}</span>
+                            <span class="badge bg-glass me-1">{{ item.status }}</span>
+                            {{ item.url[:60] }}{% if item.url | length > 60 %}...{% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Panel -->
+        <div class="row g-4 mb-4" data-aos="fade-up">
+            <div class="col-12">
+                <div class="glass-card ai-section">
+                    <div class="ai-header">
+                        <div class="ai-icon"><i class="bi bi-robot"></i></div>
+                        <div class="flex-grow-1">
+                            <h4>AI SEO Assistant</h4>
+                            <p class="mb-0">Intelligent analysis and prioritized recommendations</p>
+                        </div>
+                    </div>
+
+                    <!-- AI Panel Tabs -->
+                    <div class="ai-tabs mt-4">
+                        <button class="ai-tab active" data-tab="ai-chat"><i class="bi bi-chat-dots me-1"></i>Assistant</button>
+                        <button class="ai-tab" data-tab="ai-titles"><i class="bi bi-type me-1"></i>Title Gen</button>
+                        <button class="ai-tab" data-tab="ai-metas"><i class="bi bi-card-text me-1"></i>Meta Gen</button>
+                        <button class="ai-tab" data-tab="ai-content"><i class="bi bi-file-text me-1"></i>Content</button>
+                        <button class="ai-tab" data-tab="ai-keywords"><i class="bi bi-tags me-1"></i>Keywords</button>
+                        <button class="ai-tab" data-tab="ai-recs"><i class="bi bi-lightning me-1"></i>Recommendations</button>
+                    </div>
+
+                    <!-- Tab: AI Chat -->
+                    <div class="ai-tab-content active" id="ai-chat">
+                        <div class="ai-summary">
+                            <h6><i class="bi bi-chat-square-text me-2"></i>Website Summary</h6>
+                            <p>{{ report.ai_insights.summary }}</p>
+                        </div>
+                        <div class="row g-4 mt-2">
+                            <div class="col-md-6">
+                                <h6 class="text-success-custom"><i class="bi bi-check-circle me-2"></i>Strengths</h6>
+                                <ul class="ai-list strengths-list">
+                                    {% for s in report.ai_insights.strengths %}
+                                    <li><i class="bi bi-plus-circle"></i> {{ s }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-danger-custom"><i class="bi bi-exclamation-circle me-2"></i>Weaknesses</h6>
+                                <ul class="ai-list weaknesses-list">
+                                    {% for w in report.ai_insights.weaknesses %}
+                                    <li><i class="bi bi-dash-circle"></i> {{ w }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="ai-chat-box mt-4">
+                            <h6><i class="bi bi-robot me-2"></i>Ask the AI Assistant</h6>
+                            <div class="ai-chat-messages" id="aiChatMessages">
+                                <div class="ai-chat-msg ai-msg">
+                                    <div class="ai-msg-avatar"><i class="bi bi-robot"></i></div>
+                                    <div class="ai-msg-body">Hi! I can answer any question about your SEO report. Try asking: "Why is my score low?" or "What should I fix first?"</div>
+                                </div>
+                            </div>
+                            <div class="ai-quick-questions">
+                                <button class="ai-qk-btn" onclick="askAI('Why is my SEO score low?')">Why is my score low?</button>
+                                <button class="ai-qk-btn" onclick="askAI('What should I fix first?')">What to fix first?</button>
+                                <button class="ai-qk-btn" onclick="askAI('Explain my accessibility score')">Accessibility</button>
+                                <button class="ai-qk-btn" onclick="askAI('Explain my performance score')">Performance</button>
+                                <button class="ai-qk-btn" onclick="askAI('How can I improve this page?')">How to improve?</button>
+                                <button class="ai-qk-btn" onclick="askAI('How can I reach 90+ SEO score?')">Reach 90+</button>
+                            </div>
+                            <div class="ai-chat-input-wrap">
+                                <input type="text" id="aiChatInput" class="ai-chat-input" placeholder="Ask about your SEO report..." onkeydown="if(event.key==='Enter')sendAIChat()">
+                                <button class="ai-chat-send" onclick="sendAIChat()"><i class="bi bi-send"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Title Generator -->
+                    <div class="ai-tab-content" id="ai-titles">
+                        <div class="ai-panel-header">
+                            <h6><i class="bi bi-type me-2"></i>AI Meta Title Generator</h6>
+                            <p class="text-muted mb-0">Generate optimized page titles based on your current analysis</p>
+                        </div>
+                        <div class="ai-gen-loading text-center py-4" id="titleLoading" style="display:none;">
+                            <div class="spinner-border text-primary" role="status"></div>
+                            <p class="mt-2 text-muted">Generating title suggestions...</p>
+                        </div>
+                        <div id="titleResults" class="mt-3"></div>
+                        <button class="btn btn-sm btn-glass mt-3" onclick="generateTitles()"><i class="bi bi-arrow-clockwise me-1"></i>Generate Titles</button>
+                    </div>
+
+                    <!-- Tab: Meta Description Generator -->
+                    <div class="ai-tab-content" id="ai-metas">
+                        <div class="ai-panel-header">
+                            <h6><i class="bi bi-card-text me-2"></i>AI Meta Description Generator</h6>
+                            <p class="text-muted mb-0">Generate optimized meta descriptions for better click-through rates</p>
+                        </div>
+                        <div class="ai-gen-loading text-center py-4" id="metaLoading" style="display:none;">
+                            <div class="spinner-border text-primary" role="status"></div>
+                            <p class="mt-2 text-muted">Generating meta descriptions...</p>
+                        </div>
+                        <div id="metaResults" class="mt-3"></div>
+                        <button class="btn btn-sm btn-glass mt-3" onclick="generateMetas()"><i class="bi bi-arrow-clockwise me-1"></i>Generate Descriptions</button>
+                    </div>
+
+                    <!-- Tab: Content Suggestions -->
+                    <div class="ai-tab-content" id="ai-content">
+                        <div class="ai-panel-header">
+                            <h6><i class="bi bi-file-text me-2"></i>AI Content Suggestions</h6>
+                            <p class="text-muted mb-0">Intelligent content improvements based on your analysis</p>
+                        </div>
+                        <div class="ai-gen-loading text-center py-4" id="contentLoading" style="display:none;">
+                            <div class="spinner-border text-primary" role="status"></div>
+                            <p class="mt-2 text-muted">Analyzing content...</p>
+                        </div>
+                        <div id="contentResults" class="mt-3"></div>
+                        <button class="btn btn-sm btn-glass mt-3" onclick="generateContent()"><i class="bi bi-arrow-clockwise me-1"></i>Get Suggestions</button>
+                    </div>
+
+                    <!-- Tab: Keyword Recommendations -->
+                    <div class="ai-tab-content" id="ai-keywords">
+                        <div class="ai-panel-header">
+                            <h6><i class="bi bi-tags me-2"></i>AI Keyword Recommendations</h6>
+                            <p class="text-muted mb-0">Keyword strategy based on your content analysis</p>
+                        </div>
+                        <div class="ai-gen-loading text-center py-4" id="keywordsLoading" style="display:none;">
+                            <div class="spinner-border text-primary" role="status"></div>
+                            <p class="mt-2 text-muted">Generating keyword strategy...</p>
+                        </div>
+                        <div id="keywordsResults" class="mt-3"></div>
+                        <button class="btn btn-sm btn-glass mt-3" onclick="generateKeywords()"><i class="bi bi-arrow-clockwise me-1"></i>Get Keywords</button>
+                    </div>
+
+                    <!-- Tab: Enhanced Recommendations -->
+                    <div class="ai-tab-content" id="ai-recs">
+                        <div class="ai-panel-header">
+                            <h6><i class="bi bi-lightning me-2"></i>AI Recommendation Engine</h6>
+                            <p class="text-muted mb-0">Prioritized recommendations with estimated score impact</p>
+                        </div>
+                        <div class="ai-gen-loading text-center py-4" id="recsLoading" style="display:none;">
+                            <div class="spinner-border text-primary" role="status"></div>
+                            <p class="mt-2 text-muted">Building recommendations...</p>
+                        </div>
+                        <div id="recsResults" class="mt-3"></div>
+                        <button class="btn btn-sm btn-glass mt-3" onclick="generateRecs()"><i class="bi bi-arrow-clockwise me-1"></i>Generate Recommendations</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Suggestions & Keywords -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-5" data-aos="fade-up">
+                <div class="glass-card h-100">
+                    <h5 class="card-label mb-3"><i class="bi bi-lightbulb me-2"></i>Suggestions</h5>
+                    <ul class="suggestions-list">
+                        {% for s in report.suggestions %}
+                        <li class="suggestion-item priority-{{ s.priority }}">
+                            <span class="priority-dot"></span>
+                            {{ s.text }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-7" data-aos="fade-up" data-aos-delay="100">
+                <div class="glass-card h-100">
+                    <h5 class="card-label mb-3"><i class="bi bi-tags me-2"></i>Top Keywords</h5>
+                    <div class="table-responsive">
+                        <table class="table keyword-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Keyword</th>
+                                    <th>Frequency</th>
+                                    <th>Density</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for kw in report.checks.keywords %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td><span class="keyword-tag">{{ kw.keyword }}</span></td>
+                                    <td>{{ kw.count }}</td>
+                                    <td>
+                                        <div class="density-bar">
+                                            <div class="density-fill" style="width: {{ (kw.count / report.checks.keywords[0].count * 100) | int if report.checks.keywords else 0 }}%"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Scans -->
+        {% if scan_history %}
+        <div class="row g-4" data-aos="fade-up">
+            <div class="col-12">
+                <h4 class="section-subtitle mb-3"><i class="bi bi-clock-history me-2"></i>Recent Scans</h4>
+            </div>
+            {% for scan in scan_history[:4] %}
+            <div class="col-md-6 col-lg-3">
+                <a href="{{ url_for('report', report_id=scan.id) }}" class="recent-scan-card glass-card d-block text-decoration-none {% if scan.id == report_id %}active-scan{% endif %}">
+                    <div class="scan-url text-truncate">{{ scan.url }}</div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <span class="scan-score">{{ scan.score }}/100</span>
+                        <span class="badge grade-badge grade-{{ scan.grade | lower | replace('+', 'plus') }}">{{ scan.grade }}</span>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const chartData = {{ chart_data | safe }};
+    const reportScore = {{ report.scores.overall_score }};
+    const reportId = "{{ report_id }}";
+    const reportUrl = "{{ report.url }}";
+
+    document.addEventListener('DOMContentLoaded', function() {
+        initReportCharts(chartData, reportScore);
+        initScoreGauge(reportScore);
+        initAIPanel();
+    });
+</script>
+{% endblock %}

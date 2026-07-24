@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Error — SEO Analyzer Pro{% endblock %}
+
+{% block content %}
+<section class="error-section section-padding">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 text-center" data-aos="fade-up">
+                <div class="glass-card error-card p-5">
+                    <div class="error-icon animate__animated animate__pulse animate__infinite">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                    <h2 class="error-title mt-4">Oops! Something went wrong</h2>
+                    <p class="error-message">{{ error }}</p>
+                    <div class="error-actions mt-4 d-flex gap-3 justify-content-center flex-wrap">
+                        <a href="{{ url_for('index') }}" class="btn btn-primary-gradient">
+                            <i class="bi bi-house me-2"></i>Back to Home
+                        </a>
+                        <a href="{{ url_for('index') }}#analyze" class="btn btn-glass">
+                            <i class="bi bi-arrow-repeat me-2"></i>Try Again
+                        </a>
+                    </div>
+                    <div class="error-tips mt-5 text-start">
+                        <h6><i class="bi bi-lightbulb me-2"></i>Tips:</h6>
+                        <ul>
+                            <li>Make sure the URL includes <code>https://</code> or <code>http://</code></li>
+                            <li>Check that the website is accessible and not blocking crawlers</li>
+                            <li>Try a different URL if the site is temporarily down</li>
+                            <li>Ensure the URL is valid and points to a live webpage</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block footer %}{% endblock %}

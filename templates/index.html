@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}SEO Analyzer Pro — AI-Powered Website SEO Auditing Platform{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero-section" id="analyze">
+    <div class="hero-bg"></div>
+    <div class="hero-particles"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center min-vh-100 py-5">
+            <div class="col-lg-7" data-aos="fade-right" data-aos-duration="800">
+                <div class="hero-badge animate__animated animate__fadeInDown">
+                    <i class="bi bi-stars"></i> AI-Powered SEO Intelligence
+                </div>
+                <h1 class="hero-title animate__animated animate__fadeInUp">
+                    Dominate Search Rankings with
+                    <span class="text-gradient">Professional SEO</span> Analysis
+                </h1>
+                <p class="hero-subtitle animate__animated animate__fadeInUp animate__delay-1s">
+                    Enterprise-grade SEO auditing with 20+ checks, AI-powered recommendations,
+                    and beautiful visual reports. Trusted by marketers worldwide.
+                </p>
+
+                <!-- Search Bar -->
+                <form class="hero-search-form animate__animated animate__fadeInUp animate__delay-2s" id="analyzeForm" method="POST" action="{{ url_for('analyze') }}">
+                    <div class="search-wrapper glass-card">
+                        <i class="bi bi-globe2 search-icon"></i>
+                        <input type="url" name="url" id="urlInput" class="search-input"
+                               placeholder="Enter website URL (e.g., https://example.com)"
+                               autocomplete="url" required>
+                        <button type="submit" class="btn btn-primary-gradient search-btn" id="analyzeBtn">
+                            <i class="bi bi-lightning-charge-fill me-2"></i>Analyze
+                        </button>
+                    </div>
+                    <div class="search-suggestions mt-2" id="searchSuggestions"></div>
+                </form>
+
+                <div class="hero-stats d-flex flex-wrap gap-4 mt-4 animate__animated animate__fadeInUp animate__delay-3s">
+                    <div class="hero-stat">
+                        <span class="stat-number" data-count="20">0</span>+
+                        <span class="stat-label">SEO Checks</span>
+                    </div>
+                    <div class="hero-stat">
+                        <span class="stat-number" data-count="100">0</span>
+                        <span class="stat-label">Score System</span>
+                    </div>
+                    <div class="hero-stat">
+                        <span class="stat-number" data-count="5">0</span>
+                        <span class="stat-label">Chart Types</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5 d-none d-lg-block" data-aos="fade-left" data-aos-duration="800">
+                <div class="hero-visual glass-card p-4">
+                    <div class="score-preview">
+                        <div class="gauge-container">
+                            <svg viewBox="0 0 200 120" class="gauge-svg">
+                                <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="12" stroke-linecap="round"/>
+                                <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="50" class="gauge-arc"/>
+                                <defs>
+                                    <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#6366f1"/>
+                                        <stop offset="100%" stop-color="#06b6d4"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div class="gauge-score">87</div>
+                            <div class="gauge-label">SEO Score</div>
+                        </div>
+                        <div class="preview-metrics">
+                            <div class="preview-metric"><span class="dot green"></span> Technical SEO</div>
+                            <div class="preview-metric"><span class="dot blue"></span> Content SEO</div>
+                            <div class="preview-metric"><span class="dot purple"></span> Performance</div>
+                            <div class="preview-metric"><span class="dot orange"></span> Accessibility</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="section-padding" id="features">
+    <div class="container">
+        <div class="section-header text-center" data-aos="fade-up">
+            <span class="section-badge">Features</span>
+            <h2 class="section-title">Everything You Need for <span class="text-gradient">SEO Success</span></h2>
+            <p class="section-subtitle">Comprehensive analysis tools powered by advanced algorithms and AI intelligence</p>
+        </div>
+
+        <div class="row g-4 mt-2">
+            {% set features = [
+                ("bi-search", "Deep Page Analysis", "Analyze titles, meta tags, headings, content, and 20+ SEO factors in seconds."),
+                ("bi-speedometer2", "Performance Metrics", "Measure response time, speed scores, and Core Web Vitals estimates."),
+                ("bi-robot", "AI SEO Assistant", "Get AI-powered summaries, strengths, weaknesses, and prioritized recommendations."),
+                ("bi-bar-chart-line", "Visual Reports", "Interactive charts including radar, doughnut, bar, and line visualizations."),
+                ("bi-shield-check", "Security Audit", "SSL verification, HTTPS checks, and broken resource detection."),
+                ("bi-phone", "Mobile Friendly", "Viewport detection and mobile readiness analysis for all devices."),
+                ("bi-share", "Social SEO", "Open Graph and Twitter Card tag analysis for social media optimization."),
+                ("bi-code-slash", "Structured Data", "JSON-LD schema detection for rich search result eligibility."),
+                ("bi-file-earmark-pdf", "Export Reports", "Download PDF, Excel, JSON, or CSV reports or share with your team."),
+            ] %}
+            {% for icon, title, desc in features %}
+            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ loop.index * 50 }}">
+                <div class="feature-card glass-card h-100">
+                    <div class="feature-icon">
+                        <i class="bi {{ icon }}"></i>
+                    </div>
+                    <h5>{{ title }}</h5>
+                    <p>{{ desc }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="section-padding bg-section" id="how-it-works">
+    <div class="container">
+        <div class="section-header text-center" data-aos="fade-up">
+            <span class="section-badge">Process</span>
+            <h2 class="section-title">How It <span class="text-gradient">Works</span></h2>
+            <p class="section-subtitle">Get actionable SEO insights in three simple steps</p>
+        </div>
+
+        <div class="row g-4 mt-2 justify-content-center">
+            {% set steps = [
+                ("1", "bi-link-45deg", "Enter URL", "Paste any website URL into our intelligent search bar. We support HTTP and HTTPS."),
+                ("2", "bi-cpu", "AI Analysis", "Our engine runs 20+ checks in parallel — metadata, content, links, performance, and more."),
+                ("3", "bi-file-earmark-bar-graph", "Get Report", "Receive a comprehensive dashboard with scores, charts, and prioritized AI recommendations."),
+            ] %}
+            {% for num, icon, title, desc in steps %}
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
+                <div class="step-card glass-card text-center h-100">
+                    <div class="step-number">{{ num }}</div>
+                    <div class="step-icon"><i class="bi {{ icon }}"></i></div>
+                    <h5>{{ title }}</h5>
+                    <p>{{ desc }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="section-padding">
+    <div class="container">
+        <div class="row g-4">
+            {% set stats = [
+                ("bi-check-circle", "20+", "SEO Checks", "Comprehensive on-page and technical analysis"),
+                ("bi-layers", "6", "Score Categories", "Weighted scoring across all SEO dimensions"),
+                ("bi-graph-up", "5", "Chart Types", "Interactive data visualizations"),
+                ("bi-lightning", "<3s", "Analysis Time", "Fast parallel processing engine"),
+            ] %}
+            {% for icon, number, label, desc in stats %}
+            <div class="col-6 col-lg-3" data-aos="zoom-in" data-aos-delay="{{ loop.index * 80 }}">
+                <div class="stat-card glass-card text-center">
+                    <div class="stat-icon"><i class="bi {{ icon }}"></i></div>
+                    <div class="stat-value">{{ number }}</div>
+                    <div class="stat-name">{{ label }}</div>
+                    <p class="stat-desc">{{ desc }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Recent Scans -->
+{% if scan_history %}
+<section class="section-padding bg-section">
+    <div class="container">
+        <div class="section-header text-center" data-aos="fade-up">
+            <span class="section-badge">History</span>
+            <h2 class="section-title">Recent <span class="text-gradient">Scans</span></h2>
+        </div>
+        <div class="row g-3 mt-2">
+            {% for scan in scan_history[:6] %}
+            <div class="col-md-6 col-lg-4" data-aos="fade-up">
+                <a href="{{ url_for('report', report_id=scan.id) }}" class="recent-scan-card glass-card d-block text-decoration-none">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="scan-url text-truncate">{{ scan.url }}</div>
+                        <span class="badge grade-badge grade-{{ scan.grade | lower | replace('+', 'plus') }}">{{ scan.grade }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <span class="scan-score">{{ scan.score }}/100</span>
+                        <span class="scan-date"><i class="bi bi-clock me-1"></i>{{ scan.analyzed_at }}</span>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- FAQ Section -->
+<section class="section-padding" id="faq">
+    <div class="container">
+        <div class="section-header text-center" data-aos="fade-up">
+            <span class="section-badge">FAQ</span>
+            <h2 class="section-title">Frequently Asked <span class="text-gradient">Questions</span></h2>
+        </div>
+
+        <div class="row justify-content-center mt-4">
+            <div class="col-lg-8" data-aos="fade-up">
+                <div class="accordion faq-accordion" id="faqAccordion">
+                    {% set faqs = [
+                        ("What does SEO Analyzer Pro check?", "Our platform performs 20+ comprehensive checks including page titles, meta descriptions, heading hierarchy, image ALT tags, internal/external links, broken resources, performance metrics, mobile friendliness, robots.txt, sitemap.xml, canonical tags, Open Graph tags, Twitter Cards, structured data, favicon, and SSL security."),
+                        ("How is the SEO score calculated?", "We use a weighted scoring system out of 100: Technical SEO (25), Content SEO (20), Performance (20), Accessibility (15), Security (10), and Social SEO (10). Each category evaluates multiple sub-checks for accurate scoring."),
+                        ("Is my data stored?", "Reports are saved securely in the local SQLite database. You can revisit report history, export to PDF/Excel/JSON, or print anytime from the dashboard."),
+                        ("Can I export the report?", "Yes! Export your full SEO report as PDF, Excel, JSON, or CSV. You can also copy, print, or share reports with your team directly from the dashboard."),
+                        ("How accurate is the AI assistant?", "Our AI SEO assistant analyzes all check results to generate contextual summaries, identify strengths and weaknesses, and provide prioritized recommendations categorized as High, Medium, and Low priority fixes."),
+                    ] %}
+                    {% for question, answer in faqs %}
+                    <div class="accordion-item glass-card mb-3">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button {% if not loop.first %}collapsed{% endif %}" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#faq{{ loop.index }}">
+                                {{ question }}
+                            </button>
+                        </h2>
+                        <div id="faq{{ loop.index }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}"
+                             data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">{{ answer }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section section-padding">
+    <div class="container">
+        <div class="cta-card glass-card text-center" data-aos="zoom-in">
+            <h2 class="cta-title">Ready to Boost Your <span class="text-gradient">SEO Rankings</span>?</h2>
+            <p class="cta-subtitle">Start your free comprehensive SEO audit today. No signup required.</p>
+            <a href="#analyze" class="btn btn-primary-gradient btn-lg px-5 mt-3">
+                <i class="bi bi-lightning-charge-fill me-2"></i>Start Free Analysis
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        initAnalyzeForm('analyzeForm', 'urlInput', 'analyzeBtn');
+        initSearchSuggestions('urlInput', 'searchSuggestions');
+        initAnimatedCounters();
+    });
+</script>
+{% endblock %}

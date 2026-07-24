@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}Settings — SEO Analyzer Pro{% endblock %}
+
+{% block content %}
+<section class="dashboard-section section-padding">
+    <div class="container" style="max-width: 800px;">
+
+        <div class="dashboard-header mb-4" data-aos="fade-down">
+            <h1 class="page-title">Settings</h1>
+            <p class="page-subtitle">Manage your preferences and export options</p>
+        </div>
+
+        <!-- Theme -->
+        <div class="glass-card p-4 mb-3" data-aos="fade-up">
+            <h5 class="card-label mb-3"><i class="bi bi-palette me-2"></i>Appearance</h5>
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="fw-semibold">Dark Mode</div>
+                    <small class="text-muted">Toggle between dark and light theme</small>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="settingsThemeToggle" style="cursor:pointer;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Defaults -->
+        <div class="glass-card p-4 mb-3" data-aos="fade-up" data-aos-delay="50">
+            <h5 class="card-label mb-3"><i class="bi bi-download me-2"></i>Export Defaults</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label small text-muted">Default Export Format</label>
+                    <select class="form-select form-select-sm glass-input" id="settingsExportFormat">
+                        <option value="pdf">PDF Report</option>
+                        <option value="excel">Excel Spreadsheet</option>
+                        <option value="csv">CSV Data</option>
+                        <option value="json">JSON Data</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small text-muted">Include AI Recommendations</label>
+                    <select class="form-select form-select-sm glass-input" id="settingsExportAI">
+                        <option value="yes">Always Include</option>
+                        <option value="no">Exclude</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Defaults -->
+        <div class="glass-card p-4 mb-3" data-aos="fade-up" data-aos-delay="100">
+            <h5 class="card-label mb-3"><i class="bi bi-gear me-2"></i>Analysis Defaults</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label small text-muted">Target Keyword (optional)</label>
+                    <input type="text" class="form-control form-control-sm glass-input" id="settingsTargetKeyword" placeholder="e.g. seo tools">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small text-muted">Page Language</label>
+                    <select class="form-select form-select-sm glass-input" id="settingsLanguage">
+                        <option value="en">English</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                        <option value="de">German</option>
+                        <option value="auto">Auto-detect</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="glass-card p-4 mb-3" data-aos="fade-up" data-aos-delay="150">
+            <h5 class="card-label mb-3"><i class="bi bi-bell me-2"></i>Notifications</h5>
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <div>
+                    <div class="fw-semibold">Toast Notifications</div>
+                    <small class="text-muted">Show success/error messages on actions</small>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="settingsToasts" checked style="cursor:pointer;">
+                </div>
+            </div>
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="fw-semibold">Sound Alerts</div>
+                    <small class="text-muted">Play a sound when analysis completes</small>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="settingsSounds" style="cursor:pointer;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="glass-card p-4 mb-3" data-aos="fade-up" data-aos-delay="200">
+            <h5 class="card-label mb-3"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label small text-muted">Default Reports Per Page</label>
+                    <select class="form-select form-select-sm glass-input" id="settingsPerPage">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small text-muted">Default Sort</label>
+                    <select class="form-select form-select-sm glass-input" id="settingsDashSort">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="highest">Highest Score</option>
+                        <option value="lowest">Lowest Score</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Management -->
+        <div class="glass-card p-4 mb-3" data-aos="fade-up" data-aos-delay="250">
+            <h5 class="card-label mb-3"><i class="bi bi-database me-2"></i>Data Management</h5>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div>
+                    <div class="fw-semibold">Total Reports Stored</div>
+                    <small class="text-muted" id="settingsReportCount">Loading...</small>
+                </div>
+                <button class="btn btn-sm btn-glass" onclick="refreshSettingsCount()"><i class="bi bi-arrow-clockwise"></i></button>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-glass" onclick="exportAllData()"><i class="bi bi-download me-1"></i>Export All Data (JSON)</button>
+                <button class="btn btn-sm btn-outline-danger" onclick="clearAllData()"><i class="bi bi-trash me-1"></i>Clear All Data</button>
+            </div>
+        </div>
+
+        <!-- Save -->
+        <div class="text-end mb-5" data-aos="fade-up">
+            <button class="btn btn-glass me-2" onclick="resetSettings()"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset Defaults</button>
+            <button class="btn btn-primary-gradient" onclick="saveSettings()"><i class="bi bi-check-lg me-1"></i>Save Settings</button>
+        </div>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const SETTINGS_KEY = 'seo_analyzer_settings';
+
+    function loadSettings() {
+        try {
+            return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+        } catch { return {}; }
+    }
+
+    function applySettings(s) {
+        if (s.theme) {
+            document.documentElement.setAttribute('data-theme', s.theme);
+            const toggle = document.getElementById('settingsThemeToggle');
+            if (toggle) toggle.checked = s.theme === 'dark';
+        }
+        if (s.export_format) document.getElementById('settingsExportFormat').value = s.export_format;
+        if (s.export_ai) document.getElementById('settingsExportAI').value = s.export_ai;
+        if (s.target_keyword) document.getElementById('settingsTargetKeyword').value = s.target_keyword;
+        if (s.language) document.getElementById('settingsLanguage').value = s.language;
+        if (s.toasts !== undefined) document.getElementById('settingsToasts').checked = s.toasts;
+        if (s.sounds !== undefined) document.getElementById('settingsSounds').checked = s.sounds;
+        if (s.per_page) document.getElementById('settingsPerPage').value = s.per_page;
+        if (s.dash_sort) document.getElementById('settingsDashSort').value = s.dash_sort;
+    }
+
+    function saveSettings() {
+        const s = {
+            theme: document.getElementById('settingsThemeToggle').checked ? 'dark' : 'light',
+            export_format: document.getElementById('settingsExportFormat').value,
+            export_ai: document.getElementById('settingsExportAI').value,
+            target_keyword: document.getElementById('settingsTargetKeyword').value,
+            language: document.getElementById('settingsLanguage').value,
+            toasts: document.getElementById('settingsToasts').checked,
+            sounds: document.getElementById('settingsSounds').checked,
+            per_page: document.getElementById('settingsPerPage').value,
+            dash_sort: document.getElementById('settingsDashSort').value,
+        };
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+        if (typeof showToast === 'function') showToast('Saved', 'Settings saved successfully', 'success');
+    }
+
+    function resetSettings() {
+        localStorage.removeItem(SETTINGS_KEY);
+        applySettings({});
+        if (typeof showToast === 'function') showToast('Reset', 'Settings reset to defaults', 'info');
+    }
+
+    function refreshSettingsCount() {
+        fetch('/api/dashboard/stats')
+            .then(r => r.json())
+            .then(d => {
+                document.getElementById('settingsReportCount').textContent = d.total_reports + ' reports (' + d.total_websites + ' websites)';
+            })
+            .catch(() => { document.getElementById('settingsReportCount').textContent = 'Unable to load'; });
+    }
+
+    function exportAllData() {
+        window.location.href = '/export/json/0';
+    }
+
+    function clearAllData() {
+        if (!confirm('Are you sure you want to delete ALL reports? This cannot be undone.')) return;
+        if (!confirm('This will permanently remove every analysis. Continue?')) return;
+        fetch('/api/dashboard/delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ delete_all: true }),
+        })
+        .then(r => r.json())
+        .then(d => {
+            if (d.success) {
+                if (typeof showToast === 'function') showToast('Cleared', 'All data has been deleted', 'success');
+                refreshSettingsCount();
+            } else {
+                if (typeof showToast === 'function') showToast('Error', d.error || 'Failed', 'error');
+            }
+        })
+        .catch(() => { if (typeof showToast === 'function') showToast('Error', 'Failed to clear data', 'error'); });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        applySettings(loadSettings());
+        refreshSettingsCount();
+
+        document.getElementById('settingsThemeToggle').addEventListener('change', function() {
+            const theme = this.checked ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+            document.getElementById('themeIcon').className = 'bi bi-' + (theme === 'dark' ? 'sun-fill' : 'moon-fill');
+        });
+    });
+</script>
+{% endblock %}

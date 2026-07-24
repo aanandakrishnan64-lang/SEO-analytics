@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SEO Analyzer Pro{% endblock %}
+
+{% block content %}
+<section class="dashboard-section section-padding">
+    <div class="container-fluid px-lg-4">
+
+        <div class="dashboard-header mb-4" data-aos="fade-down">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="page-title">SEO <span class="text-gradient">Dashboard</span></h1>
+                    <p class="page-subtitle mb-0">Advanced analytics and SEO performance tracking</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('index') }}#analyze" class="btn btn-primary-gradient btn-sm">
+                        <i class="bi bi-plus-lg me-1"></i>New Analysis
+                    </a>
+                    <button class="btn btn-glass btn-sm" onclick="refreshDashboard()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row g-3 mb-4" id="statsRow">
+            {% set stat_cards = [
+                ("bi-file-earmark-bar-graph", stats.total_reports, "Total Reports", "primary"),
+                ("bi-globe", stats.total_websites, "Websites Analyzed", "info"),
+                ("bi-graph-up-arrow", stats.avg_score, "Avg Score", "success"),
+                ("bi-trophy", stats.highest_score, "Highest Score", "warning"),
+                ("bi-exclamation-triangle", stats.lowest_score, "Lowest Score", "danger"),
+            ] %}
+            {% for icon, value, label, color in stat_cards %}
+            <div class="col-6 col-lg col-xl" data-aos="zoom-in" data-aos-delay="{{ loop.index * 50 }}">
+                <div class="glass-card dash-stat-card text-center h-100">
+                    <div class="dash-stat-icon text-{{ color }}"><i class="bi {{ icon }}"></i></div>
+                    <div class="dash-stat-value" data-count="{{ value }}">{{ value }}</div>
+                    <div class="dash-stat-label">{{ label }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Category Averages -->
+        <div class="row g-3 mb-4">
+            {% set cat_cards = [
+                ("bi-gear", stats.avg_technical, "Technical", "primary"),
+                ("bi-file-text", stats.avg_content, "Content", "info"),
+                ("bi-speedometer2", stats.avg_performance, "Performance", "warning"),
+                ("bi-universal-access", stats.avg_accessibility, "Accessibility", "success"),
+                ("bi-shield-check", stats.avg_security, "Security", "danger"),
+                ("bi-share", stats.avg_social, "Social", "purple"),
+            ] %}
+            {% for icon, value, label, color in cat_cards %}
+            <div class="col-6 col-md-4 col-lg-2" data-aos="zoom-in" data-aos-delay="{{ loop.index * 30 }}">
+                <div class="glass-card dash-cat-card text-center h-100">
+                    <i class="bi {{ icon }} text-{{ color }}"></i>
+                    <div class="dash-cat-value">{{ value }}%</div>
+                    <div class="dash-cat-label">{{ label }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Quick Analyze -->
+        <div class="row g-3 mb-4">
+            <div class="col-12" data-aos="fade-up">
+                <div class="glass-card p-3">
+                    <form id="dashboardAnalyzeForm" method="POST" action="{{ url_for('analyze') }}">
+                        <div class="search-wrapper glass-card">
+                            <i class="bi bi-globe2 search-icon"></i>
+                            <input type="url" name="url" id="dashboardUrlInput" class="search-input"
+                                   placeholder="Enter website URL to analyze..." required>
+                            <button type="submit" class="btn btn-primary-gradient search-btn" id="dashboardAnalyzeBtn">
+                                <i class="bi bi-search me-1"></i>Analyze
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Widgets Row -->
+        {% if widgets.last_analysis %}
+        <div class="row g-3 mb-4">
+            <div class="col-md-6 col-lg-3" data-aos="fade-up">
+                <div class="glass-card dash-widget h-100">
+                    <div class="dash-widget-header"><i class="bi bi-clock-history"></i>Last Analysis</div>
+                    <div class="dash-widget-content">
+                        <div class="text-truncate fw-semibold">{{ widgets.last_analysis.url }}</div>
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                            <span class="badge grade-badge grade-{{ widgets.last_analysis.grade | lower | replace('+', 'plus') }}">{{ widgets.last_analysis.grade }}</span>
+                            <span class="fw-bold">{{ widgets.last_analysis.score }}/100</span>
+                        </div>
+                        <small class="text-muted">{{ widgets.last_analysis.date }}</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="50">
+                <div class="glass-card dash-widget h-100">
+                    <div class="dash-widget-header text-success"><i class="bi bi-trophy"></i>Highest Score</div>
+                    <div class="dash-widget-content">
+                        <div class="text-truncate fw-semibold">{{ widgets.highest.url }}</div>
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                            <span class="badge grade-badge grade-{{ widgets.highest.grade | lower | replace('+', 'plus') }}">{{ widgets.highest.grade }}</span>
+                            <span class="fw-bold text-success">{{ widgets.highest.score }}/100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="100">
+                <div class="glass-card dash-widget h-100">
+                    <div class="dash-widget-header text-danger"><i class="bi bi-arrow-down-circle"></i>Lowest Score</div>
+                    <div class="dash-widget-content">
+                        <div class="text-truncate fw-semibold">{{ widgets.lowest.url }}</div>
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                            <span class="badge grade-badge grade-{{ widgets.lowest.grade | lower | replace('+', 'plus') }}">{{ widgets.lowest.grade }}</span>
+                            <span class="fw-bold text-danger">{{ widgets.lowest.score }}/100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="150">
+                <div class="glass-card dash-widget h-100">
+                    <div class="dash-widget-header text-warning"><i class="bi bi-speedometer2"></i>Avg Load / Issues</div>
+                    <div class="dash-widget-content">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Avg Load Time</span>
+                            <span class="fw-bold">{{ widgets.avg_load }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Top Issue</span>
+                            <span class="fw-bold small">{{ widgets.most_common_issue }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Filters Bar -->
+        <div class="row g-3 mb-4">
+            <div class="col-12" data-aos="fade-up">
+                <div class="glass-card p-3">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-funnel me-1"></i><strong>Filters & Search</strong>
+                        <button class="btn btn-sm btn-glass ms-auto" onclick="clearDashFilters()"><i class="bi bi-x-circle me-1"></i>Clear</button>
+                    </div>
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-3 col-lg-2">
+                            <label class="form-label small text-muted">Search</label>
+                            <input type="text" id="dashSearch" class="form-control form-control-sm glass-input" placeholder="URL, domain, keyword...">
+                        </div>
+                        <div class="col-md-2 col-lg-2">
+                            <label class="form-label small text-muted">Date Range</label>
+                            <select id="dashDateRange" class="form-select form-select-sm glass-input">
+                                <option value="">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="7days">Last 7 Days</option>
+                                <option value="30days">Last 30 Days</option>
+                                <option value="90days">Last 90 Days</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 col-lg-1">
+                            <label class="form-label small text-muted">Grade</label>
+                            <select id="dashGrade" class="form-select form-select-sm glass-input">
+                                <option value="">All</option>
+                                <option value="A+">A+</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="D">D</option>
+                                <option value="F">F</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 col-lg-1">
+                            <label class="form-label small text-muted">Min Score</label>
+                            <input type="number" id="dashMinScore" class="form-control form-control-sm glass-input" min="0" max="100" placeholder="0">
+                        </div>
+                        <div class="col-md-2 col-lg-1">
+                            <label class="form-label small text-muted">Max Score</label>
+                            <input type="number" id="dashMaxScore" class="form-control form-control-sm glass-input" min="0" max="100" placeholder="100">
+                        </div>
+                        <div class="col-md-2 col-lg-2">
+                            <label class="form-label small text-muted">Sort By</label>
+                            <select id="dashSortBy" class="form-select form-select-sm glass-input">
+                                <option value="newest">Newest</option>
+                                <option value="oldest">Oldest</option>
+                                <option value="highest">Highest Score</option>
+                                <option value="lowest">Lowest Score</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 col-lg-2">
+                            <label class="form-label small text-muted">Per Page</label>
+                            <select id="dashPerPage" class="form-select form-select-sm glass-input">
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <button class="btn btn-sm btn-primary-gradient" onclick="applyDashFilters()"><i class="bi bi-search me-1"></i>Apply</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-8" data-aos="fade-up">
+                <div class="glass-card chart-card h-100">
+                    <h5 class="card-label mb-3"><i class="bi bi-graph-up me-2"></i>SEO Score Trend</h5>
+                    <canvas id="dashScoreTrend" height="220"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="glass-card chart-card h-100">
+                    <h5 class="card-label mb-3"><i class="bi bi-pie-chart me-2"></i>Grade Distribution</h5>
+                    <canvas id="dashGradeChart" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-4" data-aos="fade-up">
+                <div class="glass-card chart-card h-100">
+                    <h5 class="card-label mb-3"><i class="bi bi-bar-chart me-2"></i>Category Averages</h5>
+                    <canvas id="dashCatChart" height="250"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="glass-card chart-card h-100">
+                    <h5 class="card-label mb-3"><i class="bi bi-exclamation-octagon me-2"></i>Common Issues</h5>
+                    <canvas id="dashIssuesChart" height="250"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="glass-card chart-card h-100">
+                    <h5 class="card-label mb-3"><i class="bi bi-tags me-2"></i>Top Keywords</h5>
+                    <canvas id="dashKwChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 3 -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-6" data-aos="fade-up">
+                <div class="glass-card chart-card h-100">
+                    <h5 class="card-label mb-3"><i class="bi bi-calendar me-2"></i>Reports Per Day (30d)</h5>
+                    <canvas id="dashDailyChart" height="200"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="glass-card chart-card h-100">
+                    <h5 class="card-label mb-3"><i class="bi bi-speedometer me-2"></i>Performance Trend</h5>
+                    <canvas id="dashPerfTrend" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scan History Table -->
+        <div class="row g-3 mb-4">
+            <div class="col-12" data-aos="fade-up">
+                <div class="glass-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-label mb-0"><i class="bi bi-clock-history me-2"></i>Report History</h5>
+                        <span class="text-muted small" id="dashPaginationInfo">Showing {{ pagination | tojson if pagination else '1-10' }}</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table scan-table" id="dashReportTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Website</th>
+                                    <th>Score</th>
+                                    <th>Grade</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashTableBody">
+                                {% for scan in scan_history %}
+                                <tr data-id="{{ scan.id }}">
+                                    <td>#{{ scan.id }}</td>
+                                    <td class="text-truncate" style="max-width:300px;">
+                                        <a href="{{ url_for('report', report_id=scan.id) }}" class="text-decoration-none">{{ scan.url }}</a>
+                                    </td>
+                                    <td>
+                                        <div class="score-mini">
+                                            <div class="score-mini-bar" style="width: {{ scan.score }}%"></div>
+                                            <span>{{ scan.score }}</span>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge grade-badge grade-{{ scan.grade | lower | replace('+', 'plus') }}">{{ scan.grade }}</span></td>
+                                    <td><small class="text-muted">{{ scan.analyzed_at }}</small></td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <a href="{{ url_for('report', report_id=scan.id) }}" class="btn btn-glass btn-sm py-0 px-1" title="View"><i class="bi bi-eye"></i></a>
+                                            <button class="btn btn-glass btn-sm py-0 px-1" onclick="deleteDashReport({{ scan.id }})" title="Delete"><i class="bi bi-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+                        <div class="text-muted small" id="dashShowingText">
+                            Showing 1-10 of {{ total_scans }} reports
+                        </div>
+                        <nav>
+                            <ul class="pagination pagination-sm mb-0" id="dashPagination">
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const dashData = {
+        catChart: {{ cat_chart | safe }},
+        gradeChart: {{ grade_chart | safe }},
+        dailyChart: {{ daily_chart | safe }},
+        monthlyChart: {{ monthly_chart | safe }},
+        issuesChart: {{ issues_chart | safe }},
+        perfTrend: {{ perf_trend | safe }},
+        kwDist: {{ kw_dist | safe }},
+        scoreTrend: {{ score_trend | safe }},
+        pagination: {{ pagination | safe }},
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+        initAnalyzeForm('dashboardAnalyzeForm', 'dashboardUrlInput', 'dashboardAnalyzeBtn');
+        initDashboardAdvancedCharts(dashData);
+        initDashboardPagination(dashData.pagination);
+        initDashFilterListeners();
+    });
+</script>
+{% endblock %}
